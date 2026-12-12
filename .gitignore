@@ -10,3 +10,14 @@
 /.clang-tidy
 **/.test
 /.appanalyzer
+
+# Never commit credentials, signing material or captured account traffic.
+.env
+.env.*
+*.p12
+*.pfx
+*.jks
+*.har
+burp*.xml
+**/captures/
+**/private/
