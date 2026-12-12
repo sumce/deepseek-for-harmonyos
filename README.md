@@ -1,24 +1,19 @@
 # DeepSeek for HarmonyOS
 
-非官方 HarmonyOS 原生 DeepSeek 客户端。目标是尽可能对齐 DeepSeek Web 的产品功能，而非宣称官方授权或完全兼容。
+非官方 HarmonyOS DeepSeek Web 账户客户端。项目仅面向 chat.deepseek.com 的 Web 账户与功能，不提供独立 API Key 模式。
 
-## 当前阶段：原生聊天基础（开发中）
+## 当前阶段：Web 账户接入基础（待构建验证）
 
-- ArkUI 原生聊天页面与多轮内存会话
-- 官方 DeepSeek API、SSE 流式响应、思考内容展示、停止请求
-- 用户自行填写 API Key，仅在当前页面内存使用；调用可能产生费用
-- 基础模型安全检查、网络失败提示、SSE 解析单元测试源码
+- 使用 ArkUI + ArkWeb 加载官方 HTTPS 页面，由官方页面处理账户登录、认证、风控与会话。
+- 开启 JavaScript 和 DOM Storage；由 Web 内核管理网站会话，不读取、注入、导出或自行保存登录 Token、Cookie 或密码。
+- 原生顶部导航、首页、刷新、返回与加载错误提示；主框架仅允许抓包中已确认的 DeepSeek、微信授权 HTTPS 主机。
+- 尚未验证 ArkWeb 中的登录、跨域授权、登录恢复、文件选择、下载、外链、语音或真实设备行为。不能视为完全原生或完整 Web 功能已经实现。
 
-以上为本分支的实现范围，尚未通过 DevEco Studio 构建或实机验证。联网搜索、附件、历史持久化、Web 账户同步、语音等仍在路线图中。
+打开 DevEco Studio，配置本机 SDK、签名及依赖后构建 entry。使用自己的 Web 账户在官方页面登录，不需要开放平台 API Key。发布前须验证网站嵌入兼容性和服务条款。
 
-## 开发
+请勿提交抓包、账户凭据、私人聊天内容或签名私钥。
 
-使用 DevEco Studio 打开仓库根目录。现有工程配置为 target SDK 26.0.1、compatible SDK 6.1.1(24)，保留原有 bundleName。配置本机 SDK、签名、依赖，运行 entry 模块并执行 LocalUnit 测试。在真实设备上填写自己的 DeepSeek API Key 后，测试普通对话和思考模式。
+## 开发资料
 
-请勿在仓库、日志、截图中提交任何 API Key、Cookie、抓包原始文件或签名私钥。不要使用绕过服务安全机制的实现。
-
-## 路线图
-
-详见 [功能对齐与技术架构](docs/ROADMAP.md)。
-
-官方参考：[DeepSeek Chatbot 指南](https://api-docs.deepseek.com/zh-cn/guides/build_a_chatbot/)、[官方演示客户端](https://github.com/deepseek-ai/chat-demo)。
+- [Web 账户抓包分析（脱敏）](docs/WEB_ACCOUNT.md)
+- [Web 功能对齐路线图](docs/ROADMAP.md)
