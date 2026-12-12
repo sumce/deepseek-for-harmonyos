@@ -1,19 +1,14 @@
 # DeepSeek for HarmonyOS
 
-非官方 HarmonyOS DeepSeek Web 账户客户端。项目仅面向 chat.deepseek.com 的 Web 账户与功能，不提供独立 API Key 模式。
+非官方、纯原生 ArkTS + ArkUI 客户端，目标是 DeepSeek Web 账户及 Web 产品功能。不使用 ArkWeb、WebView 或开放平台 API Key。
 
-## 当前阶段：Web 账户接入基础（待构建验证）
+## 当前版本
 
-- 使用 ArkUI + ArkWeb 加载官方 HTTPS 页面，由官方页面处理账户登录、认证、风控与会话。
-- 开启 JavaScript 和 DOM Storage；由 Web 内核管理网站会话，不读取、注入、导出或自行保存登录 Token、Cookie 或密码。
-- 原生顶部导航、首页、刷新、返回与加载错误提示；主框架仅允许抓包中已确认的 DeepSeek、微信授权 HTTPS 主机。
-- 尚未验证 ArkWeb 中的登录、跨域授权、登录恢复、文件选择、下载、外链、语音或真实设备行为。不能视为完全原生或完整 Web 功能已经实现。
+- 原生账户入口、聊天、历史页面；离线会话创建、切换、搜索和删除。
+- 消息 Fragment 数据模型、命名 SSE 事件解析、部分 APPEND / SET / BATCH 更新、合成演示数据。
+- 独立账户授权接口（尚未实现真实登录）。
+- SSE 与增量 reducer 单元测试源码。
 
-打开 DevEco Studio，配置本机 SDK、签名及依赖后构建 entry。使用自己的 Web 账户在官方页面登录，不需要开放平台 API Key。发布前须验证网站嵌入兼容性和服务条款。
+当前只能离线演示，不会发起真实模型请求，不能登录 Web 账户或同步云端历史。尚未完成 DevEco Studio 编译、Hypium 测试及实机验证。不会要求复制浏览器 Cookie / Token，不收集密码或验证码。
 
-请勿提交抓包、账户凭据、私人聊天内容或签名私钥。
-
-## 开发资料
-
-- [Web 账户抓包分析（脱敏）](docs/WEB_ACCOUNT.md)
-- [Web 功能对齐路线图](docs/ROADMAP.md)
+打开 DevEco Studio，使用仓库现有 SDK 配置、签名和依赖，运行 entry。查看 [路线图](docs/ROADMAP.md) 与 [抓包分析](docs/WEB_PROTOCOL.md)。

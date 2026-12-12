@@ -1,9 +1,19 @@
-// Incremental SSE framing. The caller must provide correctly decoded UTF-8.
+export interface SseEvent {
+  event: string;
+  data: string;
+}
+
+// Accepts already decoded UTF-8 chunks; preserves partial lines and event names.
 export class SseParser {
   private pending: string = '';
   private data: string[] = [];
+  private eventName: string = 'message';
 
   feed(chunk: string, onData: (value: string) => void): void {
+    this.feedEvents(chunk, (event: SseEvent) => { onData(event.data); });
+  }
+
+  feedEvents(chunk: string, onEvent: (event: SseEvent) => void): void {
     this.pending += chunk;
     let newline: number = this.pending.indexOf('\n');
     while (newline >= 0) {
@@ -14,9 +24,12 @@ export class SseParser {
       }
       if (line.length === 0) {
         if (this.data.length > 0) {
-          const value: string = this.data.join('\n');
+          const frame: SseEvent = { event: this.eventName, data: this.data.join('\n') };
           this.data = [];
-          onData(value);
+          this.eventName = 'message';
+          onEvent(frame);
+        } else {
+          this.eventName = 'message';
         }
       } else if (line === 'data' || line.startsWith('data:')) {
         let value: string = line === 'data' ? '' : line.substring(5);
@@ -24,6 +37,8 @@ export class SseParser {
           value = value.substring(1);
         }
         this.data.push(value);
+      } else if (line.startsWith('event:')) {
+        this.eventName = line.substring(6).trim() || 'message';
       }
       newline = this.pending.indexOf('\n');
     }
