@@ -135,8 +135,12 @@ export class WebDeltaReducer {
         }
         break;
       case 'elapsed_secs':
-        if (op === 'SET' && (typeof value === 'number' || value === null)) {
+        if (op === 'SET' && typeof value === 'number') {
           fragment.elapsed_secs = value;
+          return;
+        }
+        if (op === 'SET' && value === null) {
+          fragment.elapsed_secs = null;
           return;
         }
         break;

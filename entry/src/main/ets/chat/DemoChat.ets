@@ -2,6 +2,19 @@ import { SseParser, SseEvent } from './SseParser';
 import { WebDeltaReducer } from './WebDeltaReducer';
 import { WebMessage, Fragment } from './WebModels';
 
+interface DemoReady {
+  request_message_id: number;
+  response_message_id: number;
+}
+
+interface DemoSnapshot {
+  response: WebMessage;
+}
+
+interface DemoSnapshotEvent {
+  v: DemoSnapshot;
+}
+
 // Synthetic, offline fixture. No captured conversations or service requests.
 export class DemoChat {
   static generate(thinking: boolean, search: boolean, id: number): WebMessage {
@@ -19,10 +32,13 @@ export class DemoChat {
     const parser: SseParser = new SseParser();
     const reducer: WebDeltaReducer = new WebDeltaReducer();
     const onEvent = (event: SseEvent): void => { reducer.accept(event); };
-    parser.feedEvents('event: ready\ndata: ' + JSON.stringify({
+    const ready: DemoReady = {
       request_message_id: id - 1, response_message_id: id
-    }) + '\n\n', onEvent);
-    parser.feedEvents('data: ' + JSON.stringify({ v: { response: message } }) + '\n\n', onEvent);
+    };
+    const snapshot: DemoSnapshot = { response: message };
+    const snapshotEvent: DemoSnapshotEvent = { v: snapshot };
+    parser.feedEvents('event: ready\ndata: ' + JSON.stringify(ready) + '\n\n', onEvent);
+    parser.feedEvents('data: ' + JSON.stringify(snapshotEvent) + '\n\n', onEvent);
     parser.feedEvents('data: {"p":"response/fragments/-1/content","o":"APPEND","v":"你好！这是纯原生 HarmonyOS 界面。"}\n\n', onEvent);
     parser.feedEvents('data: {"v":" 当前为离线演示，没有请求 DeepSeek，也不会生成真实 AI 回答。"}\n\n', onEvent);
     parser.feedEvents('data: {"p":"response/status","o":"SET","v":"FINISHED"}\n\nevent: close\ndata: {}\n\n', onEvent);
