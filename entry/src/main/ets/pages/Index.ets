@@ -1,3 +1,4 @@
+import { WEB_FEATURES, WebFeature } from '../services/WebFeatures';
 // Native UI preview only. Live service availability must be established before
 // exposing account credentials or enabling any network-dependent action.
 @Entry
@@ -48,6 +49,10 @@ struct Index {
           .width('100%').height(52).borderRadius(26).fontSize(16)
           .backgroundColor($r('app.color.ds_accent')).fontColor(Color.White)
           .margin({ top: 20 }).onClick(() => { this.screen = 'chat'; })
+        Button('查看功能接入状态', { type: ButtonType.Normal })
+          .width('100%').height(46).borderRadius(23).fontSize(14)
+          .fontColor($r('app.color.ds_accent')).backgroundColor($r('app.color.ds_subtle'))
+          .margin({ top: 12 }).onClick(() => { this.screen = 'features'; })
         Text('非官方客户端 · 开发预览')
           .fontSize(12).fontColor($r('app.color.ds_secondary'))
           .margin({ top: 28 })
@@ -168,10 +173,40 @@ struct Index {
     }.width('100%').height('100%').padding({ left: 20, right: 20, bottom: 12 })
   }
 
+  @Builder
+  FeaturePage() {
+    Column() {
+      Row() {
+        this.IconButton($r('app.media.ds_back'), () => { this.screen = 'welcome'; }, '返回')
+        Text('功能接入状态').fontSize(20).fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.ds_text')).layoutWeight(1)
+      }.width('100%').height(60).padding({ left: 8, right: 16 })
+      Text('以下为产品能力清单，不代表已实现或已接通。A：实际流量；B：静态方法；C：待确认；N：未覆盖。')
+        .fontSize(13).lineHeight(20).fontColor($r('app.color.ds_secondary'))
+        .width('100%').padding({ left: 20, right: 20, bottom: 12 })
+      List() {
+        ForEach(WEB_FEATURES, (feature: WebFeature) => {
+          ListItem() {
+            Row({ space: 12 }) {
+              Column({ space: 4 }) {
+                Text(feature.title).fontSize(16).fontColor($r('app.color.ds_text'))
+                Text(feature.group + ' · 证据 ' + feature.evidence).fontSize(12)
+                  .fontColor($r('app.color.ds_secondary'))
+              }.alignItems(HorizontalAlign.Start).layoutWeight(1)
+              Text('待验证').fontSize(12).fontColor($r('app.color.ds_secondary'))
+            }.width('100%').padding({ top: 12, bottom: 12, left: 20, right: 20 })
+          }
+        }, (feature: WebFeature): string => feature.id)
+      }.width('100%').layoutWeight(1).divider({ strokeWidth: 1, color: $r('app.color.ds_line') })
+    }.width('100%').height('100%')
+  }
+
   build() {
     Column() {
       if (this.screen === 'welcome') {
         this.WelcomePage()
+      } else if (this.screen === 'features') {
+        this.FeaturePage()
       } else if (this.screen === 'history') {
         this.HistoryPage()
       } else {
@@ -181,6 +216,10 @@ struct Index {
   }
 
   onBackPress(): boolean {
+    if (this.screen === 'features') {
+      this.screen = 'welcome';
+      return true;
+    }
     if (this.screen === 'history') {
       this.screen = 'chat';
       return true;
