@@ -16,6 +16,7 @@ export interface Fragment {
   results?: SearchResult[];
   result?: SearchResult;
   references?: Object[];
+  reference?: Object | null;
   stage_id?: number;
 }
 
@@ -30,6 +31,8 @@ export interface WebMessage {
   accumulated_token_usage?: number;
   has_pending_fragment?: boolean;
   conversation_mode?: string;
+  quasi_status?: string;
+  usage_breakdown?: Object | null;
 }
 
 export interface WebSession {

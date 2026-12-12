@@ -8,6 +8,30 @@ interface Snapshot {
 interface Ready {
   request_message_id: number;
   response_message_id: number;
+  model_type?: string;
+}
+
+interface SessionUpdate {
+  updated_at: number;
+}
+
+interface CloseEvent {
+  auto_resume?: boolean;
+  click_behavior?: string;
+}
+
+interface ChatStatusUpdate {
+  generated_at: number;
+  mute?: Object | null;
+  quotas: Object[];
+}
+
+interface FileUpdate {
+  id: string;
+  status: string;
+  file_name: string;
+  is_image: boolean;
+  token_usage?: number | null;
 }
 
 interface TitleEvent {
@@ -31,19 +55,57 @@ export class WebDeltaReducer {
   responseMessageId: number = -1;
   title: string = '';
   closed: boolean = false;
+  modelType: string = '';
+  sessionUpdatedAt: number = 0;
+  autoResume: boolean = false;
+  clickBehavior: string = '';
+  chatStatus?: ChatStatusUpdate;
+  files: FileUpdate[] = [];
+  malformed: number = 0;
   unsupported: number = 0;
   private previousPath: string = '';
   private previousOp: string = 'SET';
 
   accept(frame: SseEvent): void {
+    try {
+      this.acceptFrame(frame);
+    } catch (_) {
+      this.malformed++;
+    }
+  }
+
+  private acceptFrame(frame: SseEvent): void {
     if (frame.event === 'close') {
+      const close: CloseEvent = JSON.parse(frame.data) as CloseEvent;
+      this.autoResume = close.auto_resume ?? false;
+      this.clickBehavior = close.click_behavior ?? '';
       this.closed = true;
+      return;
+    }
+    if (frame.event === 'update_session') {
+      const update: SessionUpdate = JSON.parse(frame.data) as SessionUpdate;
+      this.sessionUpdatedAt = update.updated_at;
+      return;
+    }
+    if (frame.event === 'update_chat_status') {
+      this.chatStatus = JSON.parse(frame.data) as ChatStatusUpdate;
+      return;
+    }
+    if (frame.event === 'update_file') {
+      const update: FileUpdate = JSON.parse(frame.data) as FileUpdate;
+      const existing: number = this.files.findIndex((file: FileUpdate): boolean => file.id === update.id);
+      if (existing < 0) {
+        this.files = this.files.concat([update]);
+      } else {
+        this.files[existing] = update;
+      }
       return;
     }
     if (frame.event === 'ready') {
       const ready: Ready = JSON.parse(frame.data) as Ready;
       this.requestMessageId = ready.request_message_id;
       this.responseMessageId = ready.response_message_id;
+      this.modelType = ready.model_type ?? '';
       return;
     }
     if (frame.event === 'title') {
@@ -115,7 +177,21 @@ export class WebDeltaReducer {
       message.conversation_mode = value;
       return;
     }
-    const match: RegExpMatchArray | null = path.match(/^response\/fragments\/(-?\d+)\/(content|elapsed_secs|status|results|result|references)$/);
+    if (path === 'response/quasi_status' && op === 'SET' && typeof value === 'string') {
+      message.quasi_status = value;
+      return;
+    }
+    if (path === 'response/usage_breakdown' && op === 'SET') {
+      if (value === null) {
+        message.usage_breakdown = null;
+        return;
+      }
+      if (typeof value === 'object' && !Array.isArray(value)) {
+        message.usage_breakdown = value as Object;
+        return;
+      }
+    }
+    const match: RegExpMatchArray | null = path.match(/^response\/fragments\/(-?\d+)\/(content|elapsed_secs|status|results|result|references|reference)$/);
     if (!match) {
       this.unsupported++;
       return;
@@ -159,6 +235,16 @@ export class WebDeltaReducer {
       case 'result':
         if (op === 'SET' && value !== null && typeof value === 'object') {
           fragment.result = value as SearchResult;
+          return;
+        }
+        break;
+      case 'reference':
+        if (op === 'SET' && value === null) {
+          fragment.reference = null;
+          return;
+        }
+        if (op === 'SET' && typeof value === 'object' && !Array.isArray(value)) {
+          fragment.reference = value as Object;
           return;
         }
         break;
