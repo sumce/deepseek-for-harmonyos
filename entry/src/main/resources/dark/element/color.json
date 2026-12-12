@@ -2,7 +2,35 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#000000"
+      "value": "#101115"
+    },
+    {
+      "name": "ds_surface",
+      "value": "#101115"
+    },
+    {
+      "name": "ds_subtle",
+      "value": "#202229"
+    },
+    {
+      "name": "ds_text",
+      "value": "#F1F2F5"
+    },
+    {
+      "name": "ds_secondary",
+      "value": "#A4A9B5"
+    },
+    {
+      "name": "ds_line",
+      "value": "#30323B"
+    },
+    {
+      "name": "ds_accent",
+      "value": "#7890FF"
+    },
+    {
+      "name": "ds_selected",
+      "value": "#252F50"
     }
   ]
 }

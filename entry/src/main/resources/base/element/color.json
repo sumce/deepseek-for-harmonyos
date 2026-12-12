@@ -3,6 +3,34 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "ds_surface",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "ds_subtle",
+      "value": "#F5F6F8"
+    },
+    {
+      "name": "ds_text",
+      "value": "#171A21"
+    },
+    {
+      "name": "ds_secondary",
+      "value": "#6B7280"
+    },
+    {
+      "name": "ds_line",
+      "value": "#E5E8EE"
+    },
+    {
+      "name": "ds_accent",
+      "value": "#4D6BFE"
+    },
+    {
+      "name": "ds_selected",
+      "value": "#E9EEFF"
     }
   ]
 }
